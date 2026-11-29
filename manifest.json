@@ -1,0 +1,15 @@
+{
+  "manifest_version": 3,
+  "name": "Simplifi Projected Low Balance",
+  "version": "0.1.0",
+  "description": "Shows the lowest daily projected balance in the visible cash flow range.",
+  "content_scripts": [
+    {
+      "matches": ["https://simplifi.quicken.com/*"],
+      "js": ["low-balance.js"],
+      "css": ["low-balance.css"],
+      "world": "MAIN",
+      "run_at": "document_idle"
+    }
+  ]
+}
