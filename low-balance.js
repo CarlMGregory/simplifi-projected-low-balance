@@ -125,8 +125,16 @@
     return null;
   }
 
+  function balancesVisible(document) {
+    const toggle = document.querySelector('#account-drawer button[aria-label="Privacy Mode"]');
+    const total = document.querySelector('#account-drawer [id="All Accounts-0"]');
+    // Privacy Mode replaces the sidebar amount with "***". The eye icon no longer has a test ID.
+    if (!toggle || !total || !total.checkVisibility?.({ visibilityProperty: true, opacityProperty: true })) return false;
+    return /^All Accounts\s*-?\$(?:\d+|\d{1,3}(?:,\d{3})+)\.\d{2}$/.test(total.innerText.trim());
+  }
+
   if (typeof module !== "undefined" && module.exports) {
-    module.exports = { minimum, readSnapshot };
+    module.exports = { balancesVisible, minimum, readSnapshot };
     return;
   }
 
@@ -173,7 +181,7 @@
       stable = 0;
     }
     if (document.hidden || Date.now() < suspendedUntil) return;
-    if (!document.querySelector('button[aria-label="Privacy Mode"] svg[data-testid="VisibilityRoundedIcon"]')) {
+    if (!balancesVisible(document)) {
       clear();
       return;
     }

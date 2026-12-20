@@ -4,7 +4,28 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const vm = require("node:vm");
-const { minimum, readSnapshot } = require("./low-balance.js");
+const { balancesVisible, minimum, readSnapshot } = require("./low-balance.js");
+
+test("only accepts an unmasked sidebar total with a privacy control", () => {
+  const total = { innerText: "All Accounts\n$1,234.56", checkVisibility: () => true };
+  const elements = new Map([
+    ['#account-drawer button[aria-label="Privacy Mode"]', {}],
+    ['#account-drawer [id="All Accounts-0"]', total]
+  ]);
+  const document = { querySelector: selector => elements.get(selector) };
+  assert.equal(balancesVisible(document), true);
+  for (const text of ["All Accounts***", "All Accounts", "All Accounts $***.**", "Loading"]) {
+    total.innerText = text;
+    assert.equal(balancesVisible(document), false);
+  }
+  total.innerText = "All Accounts -$12.34";
+  assert.equal(balancesVisible(document), true);
+  total.checkVisibility = () => false;
+  assert.equal(balancesVisible(document), false);
+  total.checkVisibility = () => true;
+  elements.delete('#account-drawer button[aria-label="Privacy Mode"]');
+  assert.equal(balancesVisible(document), false);
+});
 
 test("places and keeps the summary between the chart and upcoming transactions", () => {
   const children = [];

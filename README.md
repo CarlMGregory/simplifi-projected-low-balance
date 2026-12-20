@@ -21,7 +21,7 @@ change transactions. Chrome grants it access to `simplifi.quicken.com`, includin
 - It supports individual accounts only. It displays **unavailable** when it cannot verify the selected
   account, range, daily data, or rendered chart. A Simplifi update may break the extension.
 - For privacy, it displays **unavailable** unless it can confirm Simplifi's Privacy Mode is off. Keep the
-  account sidebar open so the extension can check it.
+  account sidebar open with the **All Accounts** dollar amount visible, not masked as `***`.
 - Simplifi uses private chart structures that can change without notice. If a result appears, compare it
   with the chart before relying on it; not every account and range has been verified.
 
