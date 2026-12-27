@@ -133,24 +133,71 @@
     return /^All Accounts\s*-?\$(?:\d+|\d{1,3}(?:,\d{3})+)\.\d{2}$/.test(total.innerText.trim());
   }
 
+  async function copySummary(text, button, clipboard = navigator.clipboard) {
+    try {
+      await clipboard.writeText(text);
+      button.setAttribute("aria-label", "Copied projected daily low");
+      button.title = "Copied";
+      button.setAttribute("data-copy-state", "copied");
+    } catch (error) {
+      console.error("Could not copy projected daily low.", error);
+      button.setAttribute("aria-label", "Could not copy projected daily low");
+      button.title = "Copy failed";
+      button.setAttribute("data-copy-state", "error");
+    }
+  }
+
+  function createCopyButton(text) {
+    const button = document.createElement("button");
+    button.className = "simplifi-projected-low-copy";
+    button.type = "button";
+    button.title = "Copy projected daily low";
+    button.setAttribute("aria-label", "Copy projected daily low");
+
+    const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    icon.setAttribute("viewBox", "0 0 24 24");
+    icon.setAttribute("aria-hidden", "true");
+    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    path.setAttribute("d", "M8 8V4h12v12h-4M4 8h12v12H4z");
+    path.setAttribute("fill", "none");
+    path.setAttribute("stroke", "currentColor");
+    path.setAttribute("stroke-linecap", "round");
+    path.setAttribute("stroke-linejoin", "round");
+    path.setAttribute("stroke-width", "2");
+    icon.append(path);
+    button.append(icon);
+
+    button.addEventListener("click", event => {
+      event.stopPropagation();
+      button.setAttribute("aria-label", "Copy projected daily low");
+      button.title = "Copy projected daily low";
+      button.removeAttribute("data-copy-state");
+      copySummary(text, button);
+    });
+    return button;
+  }
+
   if (typeof module !== "undefined" && module.exports) {
-    module.exports = { balancesVisible, minimum, readSnapshot };
+    module.exports = { balancesVisible, copySummary, minimum, readSnapshot };
     return;
   }
 
   let panel = null;
   let previous = "";
   let stable = 0;
+  let renderedLine = "";
   let suspendedUntil = 0;
   const unavailable = "Projected low unavailable. Waiting for a verified chart.";
 
   function clear() {
     previous = "";
     stable = 0;
+    renderedLine = "";
     if (panel) panel.textContent = unavailable;
   }
 
-  function invalidate() {
+  function invalidate(event) {
+    if (event.target?.closest?.(".simplifi-projected-low-copy")) return;
     suspendedUntil = Date.now() + 700;
     clear();
   }
@@ -179,6 +226,7 @@
       root.after(panel);
       previous = "";
       stable = 0;
+      renderedLine = "";
     }
     if (document.hidden || Date.now() < suspendedUntil) return;
     if (!balancesVisible(document)) {
@@ -199,6 +247,7 @@
       previous = key;
       if (stable < 2) {
         panel.textContent = unavailable;
+        renderedLine = "";
         return;
       }
       const date = new Date(`${result.date}T00:00:00`);
@@ -210,7 +259,11 @@
       const value = document.createElement("span");
       value.className = "simplifi-projected-low-value";
       value.textContent = `${money} on ${formattedDate}`;
-      panel.replaceChildren(label, value);
+      const line = `${label.textContent}${value.textContent}`;
+      if (line !== renderedLine) {
+        panel.replaceChildren(label, value, createCopyButton(line));
+        renderedLine = line;
+      }
     } catch (error) {
       clear();
     }

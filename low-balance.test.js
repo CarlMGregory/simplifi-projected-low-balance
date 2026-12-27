@@ -4,7 +4,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const vm = require("node:vm");
-const { balancesVisible, minimum, readSnapshot } = require("./low-balance.js");
+const { balancesVisible, copySummary, minimum, readSnapshot } = require("./low-balance.js");
 
 test("only accepts an unmasked sidebar total with a privacy control", () => {
   const total = { innerText: "All Accounts\n$1,234.56", checkVisibility: () => true };
@@ -25,6 +25,49 @@ test("only accepts an unmasked sidebar total with a privacy control", () => {
   total.checkVisibility = () => true;
   elements.delete('#account-drawer button[aria-label="Privacy Mode"]');
   assert.equal(balancesVisible(document), false);
+});
+
+test("copies the complete projected-low line and reports success accessibly", async () => {
+  const button = {
+    attributes: {},
+    setAttribute(name, value) {
+      this.attributes[name] = value;
+    }
+  };
+  let copiedText = "";
+  await copySummary("Projected daily low: $1,944.14 on March 4, 2027", button, {
+    async writeText(text) {
+      copiedText = text;
+    }
+  });
+  assert.equal(copiedText, "Projected daily low: $1,944.14 on March 4, 2027");
+  assert.equal(button.attributes["aria-label"], "Copied projected daily low");
+  assert.equal(button.attributes["data-copy-state"], "copied");
+});
+
+test("shows an accessible failure state when clipboard writing is denied", async () => {
+  const button = {
+    attributes: {},
+    setAttribute(name, value) {
+      this.attributes[name] = value;
+    }
+  };
+  const originalError = console.error;
+  const reportedErrors = [];
+  console.error = (...args) => reportedErrors.push(args);
+  try {
+    await copySummary("Projected daily low: $1,944.14 on March 4, 2027", button, {
+      async writeText() {
+        throw new Error("Clipboard permission denied");
+      }
+    });
+  } finally {
+    console.error = originalError;
+  }
+  assert.equal(button.attributes["aria-label"], "Could not copy projected daily low");
+  assert.equal(button.attributes["data-copy-state"], "error");
+  assert.equal(reportedErrors.length, 1);
+  assert.match(reportedErrors[0][0], /Could not copy projected daily low/);
 });
 
 test("places and keeps the summary between the chart and upcoming transactions", () => {

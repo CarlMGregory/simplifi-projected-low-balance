@@ -11,8 +11,9 @@ The summary uses an inset, unboxed footer with the application's font.
 3. Select **Load unpacked** and choose this folder.
 4. Reload Simplifi, select an individual account, and open its Projected Cash Flow chart.
 
-The extension reads the chart already in the page. It does not send or store financial data and does not
-change transactions. Chrome grants it access to `simplifi.quicken.com`, including the page's data.
+Use the copy button beside the summary to copy its full line. The extension reads the chart already in
+the page. It does not send or store financial data and does not change transactions. Chrome grants it
+access to `simplifi.quicken.com`, including the page's data.
 
 ## Important limitations
 
